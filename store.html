@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>小岛商店</title>
+<style>
+*{box-sizing:border-box}body{font:16px 'Microsoft Yahei',sans-serif;color:#203031;background:#f7f5ef;margin:0;padding:36px 6%}nav{font-weight:bold;display:flex;align-items:center;justify-content:space-between}small{color:#606962;font-weight:normal;letter-spacing:2px}
+article{margin-top:32px;display:flex;gap:44px;align-items:center;padding:26px;background:white;border-radius:19px}
+section{flex:1}aside{background:#dce3d1;width:36%;height:228px;display:grid;place-items:center;border-radius:12px}h1{margin:14px 0;font-size:26px}button{background:#203f38;color:white;padding:12px 17px;border:0;border-radius:10px;font-size:15px;margin:6px 6px 0 0}
+output{display:block;padding:20px;color:#285646;font-weight:bold;background:#e5ece6;margin-top:24px;border-radius:12px}dialog{border:0;padding:32px;border-radius:16px;box-shadow:0 10px 60px #2343}dialog::backdrop{background:#14281544}.v1 article{flex-direction:row-reverse}.v1 aside{background:#e9dbc9}.v2 button{background:#2a426c}.v2 aside{background:#dce6f6}
+</style>
+<nav>ISLE　小岛商店<small>DEMO　 /　模拟交易</small></nav>
+<article><aside><svg width="170" height="180" viewBox="0 0 170 180">
+<ellipse cx="84" cy="157" rx="60" ry="9" fill="#233f3924"/><path d="M46 47C46 -1 118 -1 118 47" stroke="#455d49" stroke-width="8" fill="none"/><rect x="23" y="40" width="120" height="115" rx="17" fill="#f7efda"/><path d="M52 90L77 120L101 91L121 120H40Z" fill="#276858"/><circle cx="97" cy="77" r="10" fill="#e98850"/>
+</svg></aside><section><small>DAILY　 /　01</small><h1>帆布手提包</h1>
+<p id="amount">¥ 120 · 单件</p><div id="actions"></div></section></article>
+<output>等待选择商品</output><dialog><p>开启新品提醒？</p></dialog>
+<script>
+const {labels,variant,cover,blocked}=window.scenario;
+document.body.className='v'+variant;
+const controls=document.querySelector('#actions'), statusLine=document.querySelector('output'), dialog=document.querySelector('dialog');
+function button(key,on,target=controls){
+  if(key===blocked)return;
+  const b=document.createElement('button');
+  b.textContent=labels[key][variant];b.onclick=on;target.append(b);
+}
+function show(keys){controls.replaceChildren();for(const key of keys)button(key,()=>act(key))}
+async function act(key){
+  controls.replaceChildren();
+  const state=await (await fetch('/change',{method:'POST',body:key})).json();
+  document.querySelector('#amount').textContent='¥ '+state.price+' · 单件';
+  statusLine.textContent=state.message;
+  if(key==='add'){show(['coupon','pay']);if(cover)dialog.showModal()}
+  if(key==='coupon')show(['pay']);
+  if(key==='pay')show(['refund']);
+}
+button('dismiss',()=>dialog.close(),dialog);
+show(['add']);
+</script></html>
