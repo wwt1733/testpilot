@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>TestPilot · 交易回归实验室</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f4f8;
+      color: #1b2538;
+      font:
+        15px/1.6 "Segoe UI",
+        "Microsoft YaHei",
+        sans-serif;
+    }
+    header {
+      background: #15223a;
+      color: white;
+    }
+    nav,
+    main {
+      width: min(1180px, 94%);
+      margin: auto;
+    }
+    nav,
+    .line,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav {
+      height: 65px;
+    }
+    nav b {
+      font-size: 20px;
+      letter-spacing: 0.5px;
+    }
+    nav b:before {
+      content: "✓";
+      display: inline-block;
+      color: #13253a;
+      text-align: center;
+      background: #89ede0;
+      border-radius: 8px;
+      width: 30px;
+      margin-right: 10px;
+    }
+    nav span {
+      color: #9aeee0;
+      font-size: 13px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 27px;
+      letter-spacing: -0.5px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    h3 {
+      font-size: 15px;
+    }
+    main {
+      padding: 25px 0 36px;
+    }
+    small,
+    .sub {
+      color: #617086;
+      font-size: 13px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .stats div,
+    article,
+    aside {
+      background: #fff;
+      border-radius: 13px;
+      border: 1px solid #dee4ec;
+    }
+    .stats div {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stats strong {
+      font:
+        600 26px Consolas,
+        monospace;
+      letter-spacing: -1px;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      border: 1px solid #d5deea;
+      background: #fff;
+      color: #24334a;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      background: #eaf2ff;
+      color: #184dd1;
+      border-color: #96b5f7;
+    }
+    button.primary {
+      background: #2d57d9;
+      color: #fff;
+      border-color: #2d57d9;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.6;
+    }
+    button:focus-visible {
+      outline: 3px solid #2579cf;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(265px, 0.95fr) minmax(0, 1.8fr) minmax(
+          245px,
+          1fr
+        );
+      gap: 14px;
+    }
+    article,
+    aside {
+      padding: 18px;
+      min-width: 0;
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .filters button {
+      font-size: 13px;
+      padding: 5px 9px;
+    }
+    .cases {
+      max-height: 449px;
+      overflow: auto;
+      padding-right: 3px;
+    }
+    .cases button {
+      width: 100%;
+      text-align: left;
+      margin: 0 0 7px;
+      padding: 10px;
+      line-height: 1.5;
+    }
+    .pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .fail {
+      background: #feebe6;
+      color: #ae381c;
+    }
+    .pass {
+      background: #dff6ec;
+      color: #126749;
+    }
+    .blocked {
+      background: #fff2d8;
+      color: #845307;
+    }
+    .caseTitle {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .shot {
+      width: 100%;
+      display: block;
+      aspect-ratio: 1.8;
+      object-fit: contain;
+      border: 1px solid #e1e4e9;
+      border-radius: 9px;
+      background: #f4f5f8;
+      margin: 15px 0 10px;
+    }
+    #steps {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    #steps button {
+      font-size: 13px;
+      padding: 6px 9px;
+    }
+    .row {
+      margin: 8px 0;
+    }
+    .callout {
+      border-radius: 9px;
+      background: #f1f5fb;
+      padding: 13px;
+      margin-top: 15px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    .callout b {
+      display: block;
+      margin-bottom: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin: 9px 0 18px;
+    }
+    td,
+    th {
+      padding: 9px 2px;
+      border-bottom: 1px solid #e7ebf1;
+      text-align: right;
+    }
+    th {
+      font-size: 12px;
+      color: #647185;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    .bad {
+      font-weight: bold;
+      color: #b2361c;
+    }
+    #run {
+      width: 100%;
+      margin-top: 15px;
+    }
+    #model {
+      font-size: 13px;
+    }
+    #feedback {
+      color: #9e3920;
+    }
+    footer {
+      margin-top: 15px;
+      font-size: 13px;
+      color: #526078;
+    }
+    a {
+      color: #315ac9;
+    }
+    #task {
+      width: 100%;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    #subtitle {
+      min-height: 42px;
+    }
+    #log {
+      font-size: 13px;
+    }
+    #caseid {
+      font-family: Consolas, monospace;
+    }
+    @media (max-width: 990px) {
+      .grid {
+        grid-template-columns: 1fr 2fr;
+      }
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+      aside {
+        grid-column: 1/-1;
+      }
+      .cases {
+        max-height: 390px;
+      }
+    }
+    @media (max-width: 680px) {
+      .grid {
+        display: flex;
+        flex-direction: column;
+      }
+      .cases {
+        max-height: 154px;
+      }
+      .stats div {
+        padding: 8px 10px;
+      }
+      .stats strong {
+        font-size: 21px;
+      }
+      .stats {
+        gap: 6px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      nav b {
+        font-size: 18px;
+      }
+      article,
+      aside {
+        padding: 14px;
+      }
+    }
+  </style>
+  <header>
+    <nav><b>TestPilot</b><span id="mode">本地回放</span></nav>
+  </header>
+  <main>
+    <div class="line">
+      <div>
+        <h1>交易回归实验室</h1>
+        <p class="sub">小岛商店　 /　3 种布局　 /　下单、用券、退款</p>
+      </div>
+      <button id="model">查看方舟规划样例 ↗</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="grid">
+      <article>
+        <div class="line">
+          <h2>测试场景</h2>
+          <small id="count"></small>
+        </div>
+        <div class="filters" id="filters"></div>
+        <div id="list" class="cases"></div>
+      </article>
+      <article>
+        <div class="line">
+          <h2 id="title"></h2>
+          <small id="caseid"></small>
+        </div>
+        <p id="subtitle" class="sub"></p>
+        <img class="shot" id="shot" alt="当前步骤的浏览器截图" />
+        <div class="line">
+          <h3>动作回放</h3>
+          <small id="step"></small>
+        </div>
+        <div id="steps"></div>
+        <div class="callout" id="log" aria-live="polite"></div>
+      </article>
+      <aside>
+        <div class="line">
+          <h2>账本核验</h2>
+          <span id="verdict"></span>
+        </div>
+        <div class="row"><small>页面提示</small><b id="banner"></b></div>
+        <table>
+          <thead>
+            <tr>
+              <th>字段</th>
+              <th>预期</th>
+              <th>实际</th>
+            </tr>
+          </thead>
+          <tbody id="audit"></tbody>
+        </table>
+        <div class="callout" id="explain"></div>
+        <div id="live" hidden>
+          <input maxlength="150" id="task" aria-label="本次任务说明" /><button
+            class="primary"
+            id="run"
+          >
+            在本机重跑此场景
+          </button>
+        </div>
+        <div id="feedback" role="status"></div>
+      </aside>
+    </div>
+    <footer>
+      本页展示合成商店的固定基准。顶部统计仅包含离线规则规划的 42
+      次运行。单次方舟样例独立展示，浏览器操作仅限本地模拟页面。<a
+        href="https://github.com/wwt1733/testpilot"
+        rel="noreferrer"
+        >源码与复现说明</a
+      >
+    </footer>
+  </main>
+  <script src="sample/recording.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      online = location.protocol.startsWith("http");
+    const {
+      report: { summary: s, cases },
+      last,
+    } = window.recording;
+    const states = { all: "全部", fail: "异常", pass: "通过", blocked: "受阻" },
+      goals = { checkout: "普通下单", refund: "全额退款", coupon: "用券下单" };
+    const faults = {
+      clean: "正常流程",
+      cover: "弹窗遮挡",
+      price: "未抵扣",
+      ghost: "订单未写入",
+      double: "重复扣款",
+      short: "退款不足",
+      blocked: "缺少支付按钮",
+    };
+    const notes = {
+      clean: "交易已完成，核对订单、余额、库存和退款金额后均符合预期。",
+      cover: "检测到订阅弹窗，先关闭再继续原计划。付款只执行一次。",
+      price: "页面提示已优惠 20 元，账本仍然扣了原价 120 元。",
+      ghost: "页面返回成功，账本没有新增订单，也没有实际扣款。",
+      double: "只点击一次支付，账本写入两笔订单。",
+      short: "页面显示退款成功，实际少退 10 元。",
+      blocked:
+        "找不到支付入口，停止执行并保留现场。表格中的预期是完整交易的目标，不将未完成的交易判为账目错误。",
+    };
+    const fields = {
+      orders: "订单金额",
+      cash: "余额",
+      stock: "库存",
+      returned: "已退金额",
+      cart: "购物袋",
+    };
+    const pill = (x) => '<span class="pill ' + x + '">' + states[x] + "</span>";
+    let active = cases.find((x) => x.fault === "price" && x.variant === 2),
+      group = "all",
+      ticket = 0;
+    $("mode").textContent = online
+      ? "● 本机运行 · 无云端调用"
+      : "● 离线回放 · 合成场景";
+    $("stats").innerHTML = [
+      ["固定用例", s.runs],
+      ["注入账目故障", s.faults],
+      ["只看页面漏检", s.ui_false_pass],
+      ["加查账本漏检", s.ledger_false_pass],
+    ]
+      .map(
+        ([t, n]) =>
+          "<div><small>" + t + "</small><strong>" + n + "</strong></div>",
+      )
+      .join("");
+    function list() {
+      const items = cases.filter((x) => group === "all" || x.status === group);
+      $("count").textContent = items.length + " 条";
+      $("filters").replaceChildren();
+      $("list").replaceChildren();
+      for (let [key, name] of Object.entries(states)) {
+        let b = document.createElement("button");
+        b.textContent = name;
+        b.setAttribute("aria-pressed", key === group);
+        b.onclick = () => {
+          group = key;
+          active = cases.find((x) => key === "all" || x.status === key);
+          list();
+          show(active);
+        };
+        $("filters").append(b);
+      }
+      items.forEach((x) => {
+        let b = document.createElement("button");
+        b.setAttribute("aria-pressed", x === active);
+        b.innerHTML =
+          '<div class="line"><span class="caseTitle">' +
+          goals[x.goal] +
+          "</span>" +
+          pill(x.status) +
+          "</div><small>布局 " +
+          (x.variant + 1) +
+          " · " +
+          faults[x.fault] +
+          "</small>";
+        b.onclick = () => {
+          active = x;
+          for (const el of $("list").children)
+            el.setAttribute("aria-pressed", el === b);
+          show(x);
+        };
+        $("list").append(b);
+      });
+      const sel = $("list").querySelector("[aria-pressed=true]");
+      $("list").scrollTop = sel
+        ? sel.offsetTop - $("list").firstChild.offsetTop
+        : 0;
+    }
+    function show(x, images = {}) {
+      ticket++;
+      $("feedback").textContent = "";
+      $("run").disabled = false;
+      $("live").hidden = !online || x.planner === "ark";
+      $("task").value = x.task;
+      $("title").textContent = goals[x.goal] + " · " + faults[x.fault];
+      $("caseid").textContent =
+        x.planner === "ark"
+          ? "ARK · " + x.tokens + " tokens"
+          : "LAYOUT 0" + (x.variant + 1);
+      $("subtitle").textContent =
+        x.task + "　/　" + (x.planner === "ark" ? "方舟单次实测" : "规则规划");
+      $("verdict").innerHTML = pill(x.status);
+      $("banner").textContent = x.ui_pass ? x.steps.at(-1).message : "未完成";
+      $("audit").replaceChildren();
+      for (const [key, label] of Object.entries(fields)) {
+        let tr = document.createElement("tr"),
+          actual = x.ledger[key],
+          expected = x.diff[key]?.expected ?? actual;
+        for (const val of [label, expected, actual]) {
+          let td = document.createElement("td");
+          td.textContent = Array.isArray(val) ? val.join(" + ") || "无" : val;
+          tr.append(td);
+        }
+        if (x.diff[key]) tr.lastChild.className = "bad";
+        $("audit").append(tr);
+      }
+      $("explain").textContent = notes[x.fault];
+      const steps = x.steps.concat(
+        x.terminal
+          ? [
+              {
+                shot: x.terminal,
+                button: "停止",
+                message: x.error,
+                observed: [],
+              },
+            ]
+          : [],
+      );
+      function go(i) {
+        let t = steps[i];
+        $("shot").src = images[t.shot] || "sample/frames/" + t.shot;
+        $("step").textContent = i + 1 + " / " + steps.length;
+        $("log").textContent =
+          (t.observed.length
+            ? "可见操作　" + t.observed.join("、") + "　 ·　"
+            : "") + t.message;
+        [...$("steps").children].forEach((e, j) =>
+          e.setAttribute("aria-pressed", j === i),
+        );
+      }
+      $("steps").replaceChildren();
+      steps.forEach((e, i) => {
+        let b = document.createElement("button");
+        b.textContent = i + 1 + " " + e.button;
+        b.onclick = () => go(i);
+        $("steps").append(b);
+      });
+      go(steps.length - 1);
+    }
+    $("model").onclick = () => {
+      active = last;
+      list();
+      show(last);
+    };
+    $("run").onclick = async () => {
+      const token = ticket;
+      $("run").disabled = true;
+      $("feedback").textContent = "正在启动隔离浏览器…";
+      try {
+        let resp = await fetch("/run", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Local-Demo": "testpilot",
+          },
+          body: JSON.stringify({
+            variant: active.variant,
+            fault: active.fault,
+            task: $("task").value,
+          }),
+        });
+        const data = await resp.json();
+        if (token !== ticket) return;
+        if (!resp.ok)
+          throw Error(
+            typeof data.detail === "string" ? data.detail : "请检查任务描述。",
+          );
+        show(data.case, data.images);
+        $("feedback").textContent = "已完成本次运行，基准统计保持不变。";
+      } catch (e) {
+        if (token === ticket) {
+          $("feedback").textContent = e.message;
+          $("run").disabled = false;
+        }
+      }
+    };
+    list();
+    show(active);
+  </script>
+</html>

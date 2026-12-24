@@ -2,7 +2,8 @@
 
 import json
 from pathlib import Path
-from agent import evaluate, CASES
+
+from agent import CASES, evaluate
 from ledger import Ledger, check
 
 
