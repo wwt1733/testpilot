@@ -423,16 +423,6 @@
       short: "退款不足",
       blocked: "缺少支付按钮",
     };
-    const notes = {
-      clean: "交易已完成，核对订单、余额、库存和退款金额后均符合预期。",
-      cover: "检测到订阅弹窗，先关闭再继续原计划。付款只执行一次。",
-      price: "页面提示已优惠 20 元，账本仍然扣了原价 120 元。",
-      ghost: "页面返回成功，账本没有新增订单，也没有实际扣款。",
-      double: "只点击一次支付，账本写入两笔订单。",
-      short: "页面显示退款成功，实际少退 10 元。",
-      blocked:
-        "找不到支付入口，停止执行并保留现场。表格中的预期是完整交易的目标，不将未完成的交易判为账目错误。",
-    };
     const fields = {
       orders: "订单金额",
       cash: "余额",
@@ -529,7 +519,7 @@
         if (x.diff[key]) tr.lastChild.className = "bad";
         $("audit").append(tr);
       }
-      $("explain").textContent = notes[x.fault];
+      $("explain").textContent = x.diagnosis;
       const steps = x.steps.concat(
         x.terminal
           ? [

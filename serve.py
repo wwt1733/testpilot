@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from agent import CASES, ROOT, browser_for, run_case, sync_playwright
+from ledger import explain
 from planner import rules
 
 app = FastAPI(title="TestPilot")
@@ -72,7 +73,7 @@ def run(job: Job, x_local_demo: str = Header(default="")):
                 + base64.b64encode(p.read_bytes()).decode("ascii")
                 for p in Path(tmp).glob("*.jpg")
             }
-            return dict(case=case, images=images)
+            return dict(case=dict(case, diagnosis=explain(case)), images=images)
     finally:
         gate.release()
 

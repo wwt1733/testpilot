@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from agent import CASES, evaluate
-from ledger import Ledger, check
+from ledger import Ledger, check, explain
 
 
 def test_report():
@@ -24,3 +24,14 @@ def test_report():
         for name in [s["shot"] for s in r["steps"]] + [r["terminal"]]:
             if name:
                 assert (sample / "frames" / name).read_bytes().startswith(b"\xff\xd8")
+
+
+def test_explain_uses_observations_not_labels():
+    case = json.loads((Path(__file__).parent / "sample/last.json").read_text("utf8"))
+    del case["fault"]
+    del case["ledger"]["fault"]
+    assert "多收 20 元" in explain(case)
+    case["diff"]["orders"]["actual"] = [107]
+    assert "多收 7 元" in explain(case)
+    case["diff"]["orders"]["actual"] = [100, 100]
+    assert "写入 2 笔订单" in explain(case)

@@ -52,3 +52,30 @@ def check(goal, state):
         for k, v in expected.items()
         if getattr(state, k) != v
     }
+
+
+def explain(case):
+    """Infer symptoms from evidence only. Never read the injected fault name."""
+    db = case["ledger"]
+    deltas = case["diff"]
+    if case["error"]:
+        return f"执行已停止。{case['error']}。表中预期是完整交易的目标，当前状态不计入账目异常。"
+    if not case["ui_pass"]:
+        return "未出现预期的页面提示，请检查最后一步和账本。"
+    payments = db["calls"].count("pay")
+    if "orders" in deltas:
+        orders = deltas["orders"]
+        count = len(orders["actual"])
+        if count != len(orders["expected"]):
+            return f"页面提示成功，支付接口调用 {payments} 次，账本写入 {count} 笔订单。预期 {len(orders['expected'])} 笔。"
+        delta = sum(orders["actual"]) - sum(orders["expected"])
+        return f"账本记录优惠 {db['discount']} 元，实际订单比预期{'多' if delta > 0 else '少'}收 {abs(delta)} 元。"
+    if "returned" in deltas:
+        r = deltas["returned"]
+        delta = r["actual"] - r["expected"]
+        return (
+            f"页面显示退款成功，实际{'多' if delta > 0 else '少'}退 {abs(delta)} 元。"
+        )
+    if deltas:
+        return "页面显示成功，请核对表中标出的账目差异。"
+    return f"账目与预期一致。关闭弹窗 {case['recoveries']} 次，支付接口调用 {payments} 次。"

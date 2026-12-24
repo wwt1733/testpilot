@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from ledger import explain
+
 ROOT = Path(__file__).resolve().parent
 NAMES = ("report", "last")
 
@@ -10,6 +12,8 @@ NAMES = ("report", "last")
 def build():
     sample = ROOT / "sample"
     data = {k: json.loads((sample / f"{k}.json").read_text("utf8")) for k in NAMES}
+    for row in [*data["report"]["cases"], data["last"]]:
+        row["diagnosis"] = explain(row)
     payload = (
         "window.recording="
         + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
