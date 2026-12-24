@@ -1,0 +1,73 @@
+{
+  "goal": "coupon",
+  "task": "检查满减券生效后再结算的应付金额",
+  "variant": 2,
+  "fault": "price",
+  "planner": "ark",
+  "tokens": 128,
+  "status": "fail",
+  "ui_pass": true,
+  "diff": {
+    "orders": {
+      "expected": [
+        100
+      ],
+      "actual": [
+        120
+      ]
+    },
+    "cash": {
+      "expected": 400,
+      "actual": 380
+    }
+  },
+  "ledger": {
+    "fault": "price",
+    "cart": 0,
+    "discount": 20,
+    "cash": 380,
+    "stock": 7,
+    "orders": [
+      120
+    ],
+    "returned": 0,
+    "calls": [
+      "add",
+      "coupon",
+      "pay"
+    ]
+  },
+  "error": "",
+  "recoveries": 0,
+  "steps": [
+    {
+      "action": "add",
+      "button": "选购一件",
+      "observed": [
+        "选购一件"
+      ],
+      "message": "已加入购物袋",
+      "shot": "coupon-2-price-0.jpg"
+    },
+    {
+      "action": "coupon",
+      "button": "应用满减",
+      "observed": [
+        "应用满减",
+        "确认购买"
+      ],
+      "message": "已优惠 20 元",
+      "shot": "coupon-2-price-1.jpg"
+    },
+    {
+      "action": "pay",
+      "button": "确认购买",
+      "observed": [
+        "确认购买"
+      ],
+      "message": "下单成功",
+      "shot": "coupon-2-price-2.jpg"
+    }
+  ],
+  "terminal": null
+}
